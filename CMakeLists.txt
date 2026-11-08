@@ -52,7 +52,7 @@ Target_include_directories(wxWhisper PRIVATE ${expected_SOURCE_DIR}/include)
 target_link_directories(wxWhisper PRIVATE tbd)
 
 include(CTest)
-if(${CROW_AUTH_ENABLE_TESTS})
+if(${WXWHISPER_ENABLE_TESTS})
 
   enable_testing()
 
