@@ -28,7 +28,7 @@ CPMAddPackage(expected
   "EXPECTED_BUILD_TESTS Off"
 )
 
-find_package(wxWidgets CONFIG REQUIRED)
+find_package(wxWidgets REQUIRED)
 
 # lib
 add_library(${PROJECT_NAME}
@@ -38,10 +38,10 @@ target_include_directories(
         ${PROJECT_NAME}
         PUBLIC ${CMAKE_SOURCE_DIR}/src
         PRIVATE tbd)
-target_link_libraries(${PROJECT_NAME} PRIVATE wx::core wx::base)
+target_link_libraries(${PROJECT_NAME} PRIVATE wxWidgets::wxWidgets)
 target_link_libraries(${PROJECT_NAME} PUBLIC tl::expected)
 target_link_directories(${PROJECT_NAME} PUBLIC tbd)
-target_compile_options(${PROJECT_NAME} PUBLIC /Wall)
+# target_compile_options(${PROJECT_NAME} PUBLIC /Wall)
 
 add_executable(wxWhisper "src/wx_whisper_main.cpp")
 target_link_libraries(wxWhisper
@@ -52,7 +52,7 @@ Target_include_directories(wxWhisper PRIVATE ${expected_SOURCE_DIR}/include)
 target_link_directories(wxWhisper PRIVATE tbd)
 
 include(CTest)
-if(${CROW_AUTH_ENABLE_TESTS})
+if(${WXWHISPER_ENABLE_TESTS})
 
   enable_testing()
 
