@@ -32,16 +32,14 @@ find_package(wxWidgets REQUIRED)
 
 # lib
 add_library(${PROJECT_NAME}
-  src/dummy.cpp
+        src/InferenceProcess.cpp
+        src/InferenceProcess.hpp
 )
 target_include_directories(
         ${PROJECT_NAME}
-        PUBLIC ${CMAKE_SOURCE_DIR}/src
-        PRIVATE tbd)
-target_link_libraries(${PROJECT_NAME} PRIVATE wxWidgets::wxWidgets)
+        PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(${PROJECT_NAME} PUBLIC wxWidgets::wxWidgets)
 target_link_libraries(${PROJECT_NAME} PUBLIC tl::expected)
-target_link_directories(${PROJECT_NAME} PUBLIC tbd)
-# target_compile_options(${PROJECT_NAME} PUBLIC /Wall)
 
 add_executable(wxWhisper "src/wx_whisper_main.cpp")
 target_link_libraries(wxWhisper
@@ -49,7 +47,6 @@ target_link_libraries(wxWhisper
         ${PROJECT_NAME}
 )
 Target_include_directories(wxWhisper PRIVATE ${expected_SOURCE_DIR}/include)
-target_link_directories(wxWhisper PRIVATE tbd)
 
 include(CTest)
 if(${WXWHISPER_ENABLE_TESTS})
