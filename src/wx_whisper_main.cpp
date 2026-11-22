@@ -1,3 +1,4 @@
+
 #include <wx/cmdproc.h>
 #include <wx/menu.h>
 #include <wx/image.h>
@@ -12,6 +13,7 @@
 #include <wx/app.h>
 #include <wx/config.h>
 #include <wx/process.h>
+#include <wx/utils.h> 
 
 #include "LlamaProcess.hpp"
 #include "WhisperProcess.hpp"
@@ -19,13 +21,12 @@
 namespace {
   class MyTaskBarIcon : public wxTaskBarIcon {
   public:
-    enum {
-      PU_EXIT = wxID_HIGHEST + 1,
-      PU_WHISPER_PROCESS,
-      PU_CHECKMARK,
-      PU_SETTINGS,
-
-
+      enum {
+          PU_EXIT = wxID_HIGHEST + 1,
+          PU_WHISPER_PROCESS,
+          PU_OPEN_LLAMA_IN_BROWSER,
+          PU_CHECKMARK,
+          PU_SETTINGS,
     };
 
 #if defined(__WXOSX__) && wxOSX_USE_COCOA
@@ -41,7 +42,8 @@ namespace {
     wxMenu *CreatePopupMenu() override;
 
     void OnMenuExit(wxCommandEvent &);
-    void OnSettings(wxCommandEvent &);
+    void OnSettings(wxCommandEvent&);
+    void OnOpenLlamaInBrowser(wxCommandEvent&);
     void OnMenuCheckmark(wxCommandEvent& );
 
     void OnMenuUICheckmark(wxUpdateUIEvent &event);
@@ -70,17 +72,19 @@ public:
   ~wxWhisperApp() override = default;
 
   bool OnInit() override;
+  void OnIdle();
   int OnExit() override;
 
 private:
   void OnEndProcess(wxProcessEvent& event);
 
   friend class MyTaskBarIcon;
-  std::unique_ptr<MyTaskBarIcon> m_taskBarIcon{nullptr};
+  friend class MyDialog;
+  MyTaskBarIcon* m_taskBarIcon{nullptr};
 #if defined(__WXOSX__) && wxOSX_USE_COCOA
-  std::unique_ptr<MyTaskBarIcon> m_dockIcon{nullptr};
+  MyTaskBarIcon* m_dockIcon{nullptr};
 #endif
-  std::unique_ptr<MyDialog> gs_dialog{nullptr};
+  MyDialog* gs_dialog{nullptr};
   bool check{true};
   LlamaProcess process{{""}};
   WhisperProcess whisper_subprocess{this};
@@ -97,6 +101,7 @@ wxEND_EVENT_TABLE()
 wxBEGIN_EVENT_TABLE(MyTaskBarIcon, wxTaskBarIcon)
 EVT_MENU(PU_EXIT, MyTaskBarIcon::OnMenuExit)
 EVT_MENU(PU_SETTINGS, MyTaskBarIcon::OnSettings)
+EVT_MENU(PU_OPEN_LLAMA_IN_BROWSER, MyTaskBarIcon::OnOpenLlamaInBrowser)
 EVT_MENU(PU_CHECKMARK,MyTaskBarIcon::OnMenuCheckmark)
 EVT_UPDATE_UI(PU_CHECKMARK,MyTaskBarIcon::OnMenuUICheckmark)
 wxEND_EVENT_TABLE()
@@ -105,7 +110,7 @@ wxMenu *MyTaskBarIcon::CreatePopupMenu() {
   auto *menu = new wxMenu;
   menu->Append(PU_SETTINGS, "Settings");
   menu->AppendSeparator();
-  //menu->Append(PU_NEW_ICON, "&Set New Icon");
+  menu->Append(PU_OPEN_LLAMA_IN_BROWSER, "Open Llama in default Browser");
   //menu->AppendSeparator();
   menu->AppendCheckItem(PU_CHECKMARK, "Test &check mark");
   menu->AppendSeparator();
@@ -133,6 +138,10 @@ void MyTaskBarIcon::OnSettings(wxCommandEvent &) {
   wxGetApp().gs_dialog->Show(true);
 }
 
+void MyTaskBarIcon::OnOpenLlamaInBrowser(wxCommandEvent&)
+{
+    wxLaunchDefaultBrowser("https://localhost:9931");
+}
 void MyTaskBarIcon::OnMenuCheckmark(wxCommandEvent& )
 {
   wxGetApp().check = !wxGetApp().check;
@@ -202,7 +211,7 @@ void MyDialog::OnAbout(wxCommandEvent& WXUNUSED(event))
           "(C) 2026 Frank Landgraf";
 
 #if defined(__WXMSW__) && wxUSE_TASKBARICON_BALLOONS
-    m_taskBarIcon->ShowBalloon(title, message, 15000,
+    wxGetApp().m_taskBarIcon->ShowBalloon(title, message, 15000,
                                wxICON_INFORMATION,
                                wxBitmapBundle::FromSVGFile("info.svg", wxSize(64, 64))
     );
@@ -242,12 +251,16 @@ bool wxWhisperApp::OnInit() {
       wxOK | wxICON_EXCLAMATION
     );
   } else {
-    auto cfg = new wxFileConfig("wxWhisper","wxWhisper");
+//#if defined(__WXMSW__) && defined(wxUSE_CONFIG_NATIVE)
+      auto cfg = wxConfig::Get(); 
+//#else
+//    auto cfg = new wxFileConfig("wxWhisper","wxWhisper");
+//#endif
     cfg->Write("/llama.cpp/executable","/opt/local/bin/llama");
     cfg->Write("/llama.cpp/param/command","serve");
     cfg->Flush();
     wxConfig::Set(cfg);   // defaults to ~/.config/wxWhisper.conf
-    m_taskBarIcon = std::make_unique<MyTaskBarIcon>();
+    m_taskBarIcon = new MyTaskBarIcon();
 
     // we should be able to show up to 128 characters on Windows
     if (!m_taskBarIcon->SetIcon(wxArtProvider::GetBitmapBundle(wxART_WX_LOGO, wxART_OTHER, wxSize(32, 32)),
@@ -259,7 +272,7 @@ bool wxWhisperApp::OnInit() {
     }
 
 #if defined(__WXOSX__) && wxOSX_USE_COCOA
-    m_dockIcon = std::make_unique<MyTaskBarIcon>(wxTBI_DOCK);
+    m_dockIcon = new MyTaskBarIcon(wxTBI_DOCK);
     if (!m_dockIcon->SetIcon(wxArtProvider::GetBitmapBundle(wxART_WX_LOGO, wxART_OTHER, wxSize(32, 32)))) {
       wxLogError("Could not set icon.");
     }
@@ -267,7 +280,7 @@ bool wxWhisperApp::OnInit() {
   }
 
   // Create the main window
-  gs_dialog = std::make_unique<MyDialog>("wxTaskBarIcon Test Dialog");
+  gs_dialog = new MyDialog("wxTaskBarIcon Test Dialog");
 
   gs_dialog->Show(false);
   std::vector<std::string> cmd {
