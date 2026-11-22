@@ -32,8 +32,10 @@ find_package(wxWidgets REQUIRED)
 
 # lib
 add_library(${PROJECT_NAME}
-        src/InferenceProcess.cpp
-        src/InferenceProcess.hpp
+        src/LlamaProcess.cpp
+        src/LlamaProcess.hpp
+        src/WhisperProcess.cpp
+        src/WhisperProcess.hpp
 )
 target_include_directories(
         ${PROJECT_NAME}

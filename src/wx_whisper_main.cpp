@@ -10,16 +10,21 @@
 #include <wx/button.h>
 #include <wx/stattext.h>
 #include <wx/app.h>
+#include <wx/config.h>
+#include <wx/process.h>
 
-#include "InferenceProcess.hpp"
+#include "LlamaProcess.hpp"
+#include "WhisperProcess.hpp"
 
 namespace {
   class MyTaskBarIcon : public wxTaskBarIcon {
   public:
     enum {
       PU_EXIT = wxID_HIGHEST + 1,
+      PU_WHISPER_PROCESS,
       PU_CHECKMARK,
       PU_SETTINGS,
+
 
     };
 
@@ -65,8 +70,11 @@ public:
   ~wxWhisperApp() override = default;
 
   bool OnInit() override;
+  int OnExit() override;
 
 private:
+  void OnEndProcess(wxProcessEvent& event);
+
   friend class MyTaskBarIcon;
   std::unique_ptr<MyTaskBarIcon> m_taskBarIcon{nullptr};
 #if defined(__WXOSX__) && wxOSX_USE_COCOA
@@ -74,9 +82,16 @@ private:
 #endif
   std::unique_ptr<MyDialog> gs_dialog{nullptr};
   bool check{true};
-  InferenceProcess process{};
+  LlamaProcess process{{""}};
+  WhisperProcess whisper_subprocess{this};
+
+  wxDECLARE_EVENT_TABLE();
 };
 DECLARE_APP(wxWhisperApp)
+
+wxBEGIN_EVENT_TABLE(wxWhisperApp, wxApp)
+EVT_END_PROCESS(MyTaskBarIcon::PU_WHISPER_PROCESS,wxWhisperApp::OnEndProcess)
+wxEND_EVENT_TABLE()
 
 
 wxBEGIN_EVENT_TABLE(MyTaskBarIcon, wxTaskBarIcon)
@@ -84,7 +99,6 @@ EVT_MENU(PU_EXIT, MyTaskBarIcon::OnMenuExit)
 EVT_MENU(PU_SETTINGS, MyTaskBarIcon::OnSettings)
 EVT_MENU(PU_CHECKMARK,MyTaskBarIcon::OnMenuCheckmark)
 EVT_UPDATE_UI(PU_CHECKMARK,MyTaskBarIcon::OnMenuUICheckmark)
-
 wxEND_EVENT_TABLE()
 
 wxMenu *MyTaskBarIcon::CreatePopupMenu() {
@@ -228,6 +242,11 @@ bool wxWhisperApp::OnInit() {
       wxOK | wxICON_EXCLAMATION
     );
   } else {
+    auto cfg = new wxFileConfig("wxWhisper","wxWhisper");
+    cfg->Write("/llama.cpp/executable","/opt/local/bin/llama");
+    cfg->Write("/llama.cpp/param/command","serve");
+    cfg->Flush();
+    wxConfig::Set(cfg);   // defaults to ~/.config/wxWhisper.conf
     m_taskBarIcon = std::make_unique<MyTaskBarIcon>();
 
     // we should be able to show up to 128 characters on Windows
@@ -251,6 +270,22 @@ bool wxWhisperApp::OnInit() {
   gs_dialog = std::make_unique<MyDialog>("wxTaskBarIcon Test Dialog");
 
   gs_dialog->Show(false);
+  std::vector<std::string> cmd {
+    wxConfig::Get()->Read("/llama.cpp/executable").ToStdString(),
+    wxConfig::Get()->Read("/llama.cpp/param/command").ToStdString()
+  };
+  process.set_cmd(cmd);
   process.start();
+  whisper_subprocess.start();
   return success;
+}
+
+int wxWhisperApp::OnExit() {
+  process.stop();
+  whisper_subprocess.stop();
+  return 0;
+}
+
+void wxWhisperApp::OnEndProcess(wxProcessEvent& event) {
+  wxLogInfo("end process");
 }
