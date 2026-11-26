@@ -1,5 +1,5 @@
-#define CROW_ENABLE_DEBUG
-#define CROW_LOG_LEVEL 0
+#define CATCH_CONFIG_MAIN
+
 #include <sys/stat.h>
 
 #include <iostream>
