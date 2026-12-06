@@ -36,6 +36,12 @@ jobs:
           - os: ubuntu-latest
             c_compiler: clang
             cpp_compiler: clang++
+          - os: macos-latest
+            c_compiler: gcc
+            cpp_compiler: g++
+          - os: macos-latest
+            c_compiler: clang
+            cpp_compiler: clang++
         exclude:
           - os: windows-latest
             c_compiler: gcc
@@ -46,6 +52,28 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    - name: Prepare dependencies
+      run: |
+         if [ "$RUNNER_OS" == "Linux" ]; then
+              sudo apt-get update
+              sudo apt-get install -yq \
+                    libwxgtk3.2-dev cmake \
+                    g++ clang
+         elif [ "$RUNNER_OS" == "Windows" ]; then
+              VCPKG_DEFAULT_TRIPLET=x64-windows vcpkg install
+         elif [ "$RUNNER_OS" == "macOS" ]; then
+              brew install wxWidgets
+         else
+              echo "$RUNNER_OS not supported"
+              exit 1
+         fi
+      shell: bash
+
+    - name: Install NSIS
+      if: matrix.os == 'windows-latest'
+      uses: repolevedavaj/install-nsis@v1.3.0
+      with:
+        nsis-version: '3.10'
 
     - name: Set reusable strings
       # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
