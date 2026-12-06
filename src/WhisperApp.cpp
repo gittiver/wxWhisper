@@ -1,4 +1,3 @@
-
 #include <wx/cmdproc.h>
 #include <wx/menu.h>
 #include <wx/image.h>
@@ -18,61 +17,67 @@
 #include "WhisperProcess.hpp"
 #include "WhisperConfiguration.hpp"
 
-namespace {
-  class MyTaskBarIcon : public wxTaskBarIcon {
-  public:
-      enum {
-          PU_EXIT = wxID_HIGHEST + 1,
-          PU_WHISPER_PROCESS,
-          PU_OPEN_LLAMA_IN_BROWSER,
-          PU_OPEN_WHISPER_IN_BROWSER,
-          PU_RECORD_FROM_MIC,
+class MyTaskBarIcon : public wxTaskBarIcon {
+public:
+  enum {
+    PU_EXIT = wxID_HIGHEST + 1,
+    PU_WHISPER_PROCESS,
+    PU_OPEN_LLAMA_IN_BROWSER,
+    PU_OPEN_WHISPER_IN_BROWSER,
+    PU_RECORD_FROM_MIC,
 
-          PU_SETTINGS,
-    };
+    PU_SETTINGS,
+  };
 
 #if defined(__WXOSX__) && wxOSX_USE_COCOA
-    MyTaskBarIcon(wxTaskBarIconType iconType = wxTBI_DEFAULT_TYPE)
-      : wxTaskBarIcon(iconType)
+  MyTaskBarIcon(wxTaskBarIconType iconType = wxTBI_DEFAULT_TYPE)
+    : wxTaskBarIcon(iconType)
 #else
-    MyTaskBarIcon()
+  MyTaskBarIcon()
 #endif
-    {
-    }
+  {
+  }
 
-  protected:
-    wxMenu *CreatePopupMenu() override;
+protected:
+  wxMenu *CreatePopupMenu() override;
 
-    void OnMenuExit(wxCommandEvent &);
-    void OnSettings(wxCommandEvent&);
-    void OnOpenLlamaInBrowser(wxCommandEvent&);
-    void OnOpenWhisperInBrowser(wxCommandEvent& );
+  void OnMenuExit(wxCommandEvent &);
 
-    void OnMenuRecordFromMic(wxCommandEvent& );
-    void OnMenuUIRecordFromMic(wxUpdateUIEvent& );
+  void OnSettings(wxCommandEvent &);
 
-    wxDECLARE_EVENT_TABLE();
-  };
-}
+  void OnOpenLlamaInBrowser(wxCommandEvent &);
+
+  void OnOpenWhisperInBrowser(wxCommandEvent &);
+
+  void OnMenuRecordFromMic(wxCommandEvent &);
+
+  void OnMenuUIRecordFromMic(wxUpdateUIEvent &);
+
+  wxDECLARE_EVENT_TABLE();
+};
+
 
 class wxWhisperApp : public wxApp {
 public:
   wxWhisperApp() = default;
+
   ~wxWhisperApp() override = default;
 
   bool OnInit() override;
+
   void OnIdle();
+
   int OnExit() override;
 
 private:
-  void OnEndProcess(wxProcessEvent& event);
+  void OnEndProcess(wxProcessEvent &event);
 
   friend class MyTaskBarIcon;
-  MyTaskBarIcon* m_taskBarIcon{nullptr};
+  MyTaskBarIcon *m_taskBarIcon{nullptr};
 #if defined(__WXOSX__) && wxOSX_USE_COCOA
-  MyTaskBarIcon* m_dockIcon{nullptr};
+  MyTaskBarIcon *m_dockIcon{nullptr};
 #endif
-  SettingsDialog* gs_dialog{nullptr};
+  SettingsDialog *gs_dialog{nullptr};
   bool is_whisper_record_running{false};
   WhisperConfiguration config;
   LlamaProcess process{{""}};
@@ -81,21 +86,22 @@ private:
 
   wxDECLARE_EVENT_TABLE();
 };
+
 DECLARE_APP(wxWhisperApp)
 
 wxBEGIN_EVENT_TABLE(wxWhisperApp, wxApp)
-EVT_END_PROCESS(MyTaskBarIcon::PU_WHISPER_PROCESS,wxWhisperApp::OnEndProcess)
+  EVT_END_PROCESS(MyTaskBarIcon::PU_WHISPER_PROCESS, wxWhisperApp::OnEndProcess)
 wxEND_EVENT_TABLE()
 
 
 wxBEGIN_EVENT_TABLE(MyTaskBarIcon, wxTaskBarIcon)
-EVT_MENU(PU_EXIT, MyTaskBarIcon::OnMenuExit)
-EVT_MENU(PU_SETTINGS, MyTaskBarIcon::OnSettings)
-EVT_MENU(PU_OPEN_LLAMA_IN_BROWSER, MyTaskBarIcon::OnOpenLlamaInBrowser)
-EVT_MENU(PU_OPEN_WHISPER_IN_BROWSER, MyTaskBarIcon::OnOpenWhisperInBrowser)
+  EVT_MENU(PU_EXIT, MyTaskBarIcon::OnMenuExit)
+  EVT_MENU(PU_SETTINGS, MyTaskBarIcon::OnSettings)
+  EVT_MENU(PU_OPEN_LLAMA_IN_BROWSER, MyTaskBarIcon::OnOpenLlamaInBrowser)
+  EVT_MENU(PU_OPEN_WHISPER_IN_BROWSER, MyTaskBarIcon::OnOpenWhisperInBrowser)
 
-EVT_MENU(PU_RECORD_FROM_MIC,MyTaskBarIcon::OnMenuRecordFromMic)
-EVT_UPDATE_UI(PU_RECORD_FROM_MIC,MyTaskBarIcon::OnMenuUIRecordFromMic)
+  EVT_MENU(PU_RECORD_FROM_MIC, MyTaskBarIcon::OnMenuRecordFromMic)
+  EVT_UPDATE_UI(PU_RECORD_FROM_MIC, MyTaskBarIcon::OnMenuUIRecordFromMic)
 wxEND_EVENT_TABLE()
 
 wxMenu *MyTaskBarIcon::CreatePopupMenu() {
@@ -121,21 +127,20 @@ void MyTaskBarIcon::OnMenuExit(wxCommandEvent &) {
   wxGetApp().gs_dialog->Close(true);
   wxExit();
 }
+
 void MyTaskBarIcon::OnSettings(wxCommandEvent &) {
   wxGetApp().gs_dialog->Show(true);
 }
 
-void MyTaskBarIcon::OnOpenLlamaInBrowser(wxCommandEvent&)
-{
-    wxLaunchDefaultBrowser("https://localhost:9931");
+void MyTaskBarIcon::OnOpenLlamaInBrowser(wxCommandEvent &) {
+  wxLaunchDefaultBrowser("https://localhost:9931");
 }
 
-void MyTaskBarIcon::OnOpenWhisperInBrowser(wxCommandEvent& ) {
+void MyTaskBarIcon::OnOpenWhisperInBrowser(wxCommandEvent &) {
   wxLaunchDefaultBrowser("https://localhost:8080");
 }
 
-void MyTaskBarIcon::OnMenuRecordFromMic(wxCommandEvent& event)
-{
+void MyTaskBarIcon::OnMenuRecordFromMic(wxCommandEvent &event) {
   wxGetApp().is_whisper_record_running = !wxGetApp().is_whisper_record_running;
   if (!wxGetApp().is_whisper_record_running) {
     wxGetApp().whisper_record_subprocess.stop();
@@ -144,7 +149,7 @@ void MyTaskBarIcon::OnMenuRecordFromMic(wxCommandEvent& event)
   }
 }
 
-void MyTaskBarIcon::OnMenuUIRecordFromMic(wxUpdateUIEvent& event) {
+void MyTaskBarIcon::OnMenuUIRecordFromMic(wxUpdateUIEvent &event) {
   event.Check(wxGetApp().is_whisper_record_running);
 }
 
@@ -165,11 +170,11 @@ bool wxWhisperApp::OnInit() {
     );
   } else {
 #if defined(__WXMSW__) && defined(wxUSE_CONFIG_NATIVE)
-      auto cfg = wxConfig::Get(); 
+    auto cfg = wxConfig::Get();
 #else
-    auto cfg = new wxFileConfig("wxWhisper","wxWhisper");
+    auto cfg = new wxFileConfig("wxWhisper", "wxWhisper");
 #endif
-    wxConfig::Set(cfg);   // defaults to ~/.config/wxWhisper.conf
+    wxConfig::Set(cfg); // defaults to ~/.config/wxWhisper.conf
 
     config.from(*cfg);
 
@@ -203,13 +208,13 @@ bool wxWhisperApp::OnInit() {
   gs_dialog->Show(false);
 
   if (config.llama_run_on_startup) {
-    std::vector<std::string> cmd={config.llama_options.executable, "serve" };
+    std::vector<std::string> cmd = {config.llama_options.executable, "serve"};
     process.set_cmd(cmd);
     process.start();
   }
 
   if (config.whisper_run_on_startup) {
-  //  whisper_subprocess.start();
+    //  whisper_subprocess.start();
   }
 
   if (config.whisper_record_run_on_startup) {
@@ -225,6 +230,6 @@ int wxWhisperApp::OnExit() {
   return 0;
 }
 
-void wxWhisperApp::OnEndProcess(wxProcessEvent& event) {
+void wxWhisperApp::OnEndProcess(wxProcessEvent &event) {
   wxLogInfo("end process");
 }
