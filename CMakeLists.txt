@@ -55,6 +55,10 @@ add_library(${PROJECT_NAME}
         src/LlamaProcess.hpp
         src/WhisperProcess.cpp
         src/WhisperProcess.hpp
+        src/SettingsDialog.cpp
+        src/SettingsDialog.hpp
+        src/WhisperConfiguration.cpp
+        src/WhisperConfiguration.hpp
 )
 target_include_directories(
         ${PROJECT_NAME}
@@ -63,13 +67,13 @@ target_link_libraries(${PROJECT_NAME} PUBLIC ${wxWidgets_LIBRARIES})
 
 if(APPLE)
     # Set a custom plist file for the app bundle - needed for Mac OS Retina display
-    add_executable(wxWhisper WIN32 MACOSX_BUNDLE src/wx_whisper_main.cpp)
+    add_executable(wxWhisper WIN32 MACOSX_BUNDLE src/WhisperApp.cpp)
     set_target_properties(wxWhisper PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/Info.plist)
 else()
     # the WIN32 is needed for Windows in order for it to look for WinMain
     # instead of the main function. This is ignored on other systems,
     # so it works on all platforms
-    add_executable(wxWhisper WIN32 src/wx_whisper_main.cpp main.exe.manifest)
+    add_executable(wxWhisper WIN32 src/WhisperApp.cpp main.exe.manifest)
 endif()
 target_link_libraries(wxWhisper
         PRIVATE
