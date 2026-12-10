@@ -82,8 +82,8 @@ target_link_libraries(wxWhisper
 Target_include_directories(wxWhisper PRIVATE ${expected_SOURCE_DIR}/include)
 
 option(WXWHISPER_ENABLE_TESTS "enable testing" ON)
-include(CTest)
 if(${WXWHISPER_ENABLE_TESTS})
+  include(CTest)
 
   enable_testing()
 

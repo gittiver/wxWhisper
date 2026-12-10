@@ -2,11 +2,14 @@
 // Created by Gulliver on 30.11.26.
 //
 
+#include <wx/app.h>
 #include <wx/button.h>
 #include <wx/msgdlg.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
+#include <wx/taskbar.h>
 
+#include "WhisperApp.hpp"
 #include "SettingsDialog.hpp"
 
 // ----------------------------------------------------------------------------
@@ -14,7 +17,6 @@
 // ----------------------------------------------------------------------------
 
 wxBEGIN_EVENT_TABLE(SettingsDialog, wxDialog)
-    EVT_BUTTON(wxID_ABOUT, SettingsDialog::OnAbout)
     EVT_BUTTON(wxID_OK, SettingsDialog::OnOK)
     EVT_BUTTON(wxID_EXIT, SettingsDialog::OnExit)
     EVT_CLOSE(SettingsDialog::OnCloseWindow)
@@ -52,24 +54,6 @@ SettingsDialog::SettingsDialog(const wxString& title)
     sizerTop->Add(sizerBtns, flags.Align(wxALIGN_CENTER_HORIZONTAL));
     SetSizerAndFit(sizerTop);
     Centre();
-}
-
-void SettingsDialog::OnAbout(wxCommandEvent& WXUNUSED(event))
-{
-    constexpr const char * const title = "About wxLlama";
-    constexpr const char * const message
-        = "wxLlama llama in the tray, run local inference from llama.cpp\n"
-          "\n"
-          "(C) 2026 Frank Landgraf";
-
-#if defined(__WXMSW__) && wxUSE_TASKBARICON_BALLOONS
-    wxGetApp().m_taskBarIcon->ShowBalloon(title, message, 15000,
-                               wxICON_INFORMATION,
-                               wxBitmapBundle::FromSVGFile("info.svg", wxSize(64, 64))
-    );
-#else // !__WXMSW__
-    wxMessageBox(message, title, wxICON_INFORMATION|wxOK, this);
-#endif // __WXMSW__/!__WXMSW__
 }
 
 void SettingsDialog::OnOK(wxCommandEvent& WXUNUSED(event))

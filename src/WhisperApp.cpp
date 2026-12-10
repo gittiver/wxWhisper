@@ -1,3 +1,5 @@
+#include "WhisperApp.hpp"
+
 #include <wx/cmdproc.h>
 #include <wx/menu.h>
 #include <wx/image.h>
@@ -57,40 +59,11 @@ protected:
 };
 
 
-class wxWhisperApp : public wxApp {
-public:
-  wxWhisperApp() = default;
-
-  ~wxWhisperApp() override = default;
-
-  bool OnInit() override;
-
-  void OnIdle();
-
-  int OnExit() override;
-
-private:
-  void OnEndProcess(wxProcessEvent &event);
-
-  friend class MyTaskBarIcon;
-  MyTaskBarIcon *m_taskBarIcon{nullptr};
-#if defined(__WXOSX__) && wxOSX_USE_COCOA
-  MyTaskBarIcon *m_dockIcon{nullptr};
-#endif
-  SettingsDialog *gs_dialog{nullptr};
-  bool is_whisper_record_running{false};
-  WhisperConfiguration config;
-  LlamaProcess process{{""}};
-  WhisperProcess whisper_subprocess{this};
-  WhisperProcess whisper_record_subprocess{this};
-
-  wxDECLARE_EVENT_TABLE();
-};
-
-DECLARE_APP(wxWhisperApp)
 
 wxBEGIN_EVENT_TABLE(wxWhisperApp, wxApp)
   EVT_END_PROCESS(MyTaskBarIcon::PU_WHISPER_PROCESS, wxWhisperApp::OnEndProcess)
+  EVT_BUTTON(wxID_ABOUT, wxWhisperApp::OnAbout)
+
 wxEND_EVENT_TABLE()
 
 
@@ -124,7 +97,6 @@ wxMenu *MyTaskBarIcon::CreatePopupMenu() {
 }
 
 void MyTaskBarIcon::OnMenuExit(wxCommandEvent &) {
-  wxGetApp().gs_dialog->Close(true);
   wxExit();
 }
 
@@ -224,12 +196,37 @@ bool wxWhisperApp::OnInit() {
   return success;
 }
 
+void wxWhisperApp::OnIdle()
+{
+}
+
 int wxWhisperApp::OnExit() {
   process.stop();
   whisper_subprocess.stop();
+  whisper_record_subprocess.stop();
+  gs_dialog->Close(true);
+
   return 0;
 }
 
 void wxWhisperApp::OnEndProcess(wxProcessEvent &event) {
   wxLogInfo("end process");
+}
+
+void wxWhisperApp::OnAbout(wxCommandEvent& WXUNUSED(event))
+{
+    constexpr const char* const title = "About wxLlama";
+    constexpr const char* const message
+        = "wxLlama llama in the tray, run local inference from llama.cpp\n"
+        "\n"
+        "(C) 2026 Frank Landgraf";
+
+#if defined(__WXMSW__) && wxUSE_TASKBARICON_BALLOONS
+    m_taskBarIcon->ShowBalloon(title, message, 15000,
+        wxICON_INFORMATION,
+        wxBitmapBundle::FromSVGFile("info.svg", wxSize(64, 64))
+    );
+#else // !__WXMSW__
+    wxMessageBox(message, title, wxICON_INFORMATION | wxOK, this);
+#endif // __WXMSW__/!__WXMSW__
 }
