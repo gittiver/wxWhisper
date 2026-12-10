@@ -228,6 +228,6 @@ void wxWhisperApp::OnAbout(wxCommandEvent& WXUNUSED(event))
         wxBitmapBundle::FromSVGFile("info.svg", wxSize(64, 64))
     );
 #else // !__WXMSW__
-    wxMessageBox(message, title, wxICON_INFORMATION | wxOK, this);
+    wxMessageBox(message, title, wxICON_INFORMATION | wxOK, GetTopWindow());
 #endif // __WXMSW__/!__WXMSW__
 }
