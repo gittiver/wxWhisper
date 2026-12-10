@@ -9,6 +9,7 @@ const WhisperProcess::config WhisperProcess::config::DEFAULT{
   .executable = "/opt/local/bin/whisper-server"
 };
 
+
 WhisperProcess::config WhisperProcess::config::from(wxConfigBase* config) {
   WhisperProcess::config rval;
   config->SetPath(WhisperProcess::config::TOPIC);

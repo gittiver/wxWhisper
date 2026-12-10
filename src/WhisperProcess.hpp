@@ -5,6 +5,7 @@
 #ifndef WX_WHISPER_WHISPERPROCESS_HPP
 #define WX_WHISPER_WHISPERPROCESS_HPP
 
+#include <cstdint>
 #include <wx/process.h>
 #include <wx/config.h>
 
