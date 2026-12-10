@@ -31,7 +31,7 @@ void LlamaSubProcess::OnTerminate(int pid, int status) {
 /* ------------------------------------------------------------------ */
 /*  constexpr instance with all default values                        */
 /* ------------------------------------------------------------------ */
-inline constexpr LlamaOptions default_llama_options{
+inline const LlamaOptions default_llama_options{
   "",
   "serve",
   /* model */ "",

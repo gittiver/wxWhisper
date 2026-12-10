@@ -12,6 +12,7 @@ case WhisperConfiguration::WHISPER_SUBPROCESS:
 case WhisperConfiguration::WHISPER_RECORD_SUBPROCESS:
     return "Whisper_record_subprocess";
 }
+return "";
 }
 
 void WhisperConfiguration::to(wxConfigBase& cfg) {
