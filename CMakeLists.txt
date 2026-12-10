@@ -18,16 +18,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(${CMAKE_SOURCE_DIR}/cmake/CPM.cmake)
 
-# add tartan lamas expected library
-#CPMAddPackage(expected
-#  VERSION 1.3.1
-#  GITHUB_REPOSITORY TartanLlama/expected
-#  OPTIONS
-#  "EXPECTED_BUILD_TESTS Off"
-#)
-
 option(WXWHISPER_INTERNAL_WHISPER_BUILD "build whisper.cpp internally" OFF)
-
 if(${WXWHISPER_INTERNAL_WHISPER_BUILD})
 CPMAddPackage(SDL
   GIT_TAG release-3.4.20
