@@ -205,6 +205,7 @@ int wxWhisperApp::OnExit() {
   whisper_subprocess.stop();
   whisper_record_subprocess.stop();
   gs_dialog->Close(true);
+  m_taskBarIcon->Destroy();
 
   return 0;
 }
