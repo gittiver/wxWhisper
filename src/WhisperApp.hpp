@@ -20,6 +20,7 @@
 #include "WhisperProcess.hpp"
 #include "WhisperConfiguration.hpp"
 
+class MyTaskBarIcon;
 
 class wxWhisperApp : public wxApp {
 public:
