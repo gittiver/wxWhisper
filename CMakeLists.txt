@@ -83,18 +83,6 @@ Target_include_directories(wxWhisper PRIVATE ${expected_SOURCE_DIR}/include)
 
 option(WXWHISPER_ENABLE_TESTS "enable testing" ON)
 if(${WXWHISPER_ENABLE_TESTS})
-  include(CTest)
-
-  enable_testing()
-
-  CPMAddPackage(Catch2
-    VERSION 3.16.1
-    GITHUB_REPOSITORY catchorg/Catch2
-    OPTIONS
-    "CATCH_INSTALL_DOCS Off"
-    "CATCH_INSTALL_EXTRAS Off"
-    "CATCH_ENABLE_REPRODUCIBLE_BUILD Off"
-  )
   add_subdirectory(test)
 
 endif()
