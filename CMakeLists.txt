@@ -72,8 +72,8 @@ target_link_libraries(wxWhisper
 )
 Target_include_directories(wxWhisper PRIVATE ${expected_SOURCE_DIR}/include)
 
-option(WXWHISPER_ENABLE_TESTS "enable testing" ON)
-if(${WXWHISPER_ENABLE_TESTS})
+if(BUILD_TESTING)
   add_subdirectory(test)
-
 endif()
+
+
