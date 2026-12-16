@@ -6,9 +6,6 @@ package "UI" {
   [wxApp]
   component settings
   component standard_browser
-  note
-  asdfsdfsdf
-  end note
   }
 
 package "Service" {
