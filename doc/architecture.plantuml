@@ -1,0 +1,25 @@
+@startuml
+'https://plantuml.com/component-diagram
+
+
+package "UI" {
+  [wxApp]
+  component settings
+  component standard_browser
+  }
+
+package "Service" {
+  interface http_llama as "http,subprocess"
+  interface http_whisper as "http,subprocess"
+
+  component aiService
+
+  wxApp --> aiService
+  http_llama -- [llama.cpp]
+  http_whisper -- [whisper.cpp]
+  [aiService] --> http_llama: wxWebRequest, wxProcess
+  [aiService] --> http_whisper: wxWebRequest, wxProcess
+}
+
+
+@enduml
